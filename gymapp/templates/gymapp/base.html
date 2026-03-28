@@ -1,0 +1,327 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{% block title %}Gym Management{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+    <!-- Font Awesome (Icons) -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        :root{
+            --brand: #00d1b2;
+            --dark-2: #0f172a;
+            --card: #ffffff;
+            --muted: #6b7280;
+        }
+
+        body {
+            background: radial-gradient(1200px 600px at 10% 0%, rgba(0, 209, 178, .10), transparent 55%),
+                        radial-gradient(900px 450px at 90% 10%, rgba(59, 130, 246, .10), transparent 55%),
+                        #f6f7fb;
+            color: #111827;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.92)) !important;
+            box-shadow: 0 10px 25px rgba(0,0,0,.12);
+        }
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: .3px;
+        }
+        .navbar-brand .brand-dot {
+            color: var(--brand);
+        }
+
+        .nav-link {
+            font-weight: 600;
+            opacity: .92;
+            border-radius: 10px;
+            padding: .55rem .85rem !important;
+            margin: 0 .1rem;
+        }
+        .nav-link:hover,
+        .nav-link:focus {
+            background: rgba(255,255,255,.08);
+            opacity: 1;
+        }
+
+        /* Button-like nav items (Logout/Login) */
+        .btn-nav {
+            border-radius: 12px;
+            padding: .55rem .9rem !important;
+            font-weight: 700;
+        }
+        .btn-nav-primary {
+            background: rgba(0, 209, 178, .16);
+            color: #e6fffb !important;
+            border: 1px solid rgba(0, 209, 178, .30);
+        }
+        .btn-nav-primary:hover {
+            background: rgba(0, 209, 178, .22);
+            border-color: rgba(0, 209, 178, .45);
+        }
+        .btn-nav-danger {
+            background: rgba(239, 68, 68, .14);
+            color: #ffecec !important;
+            border: 1px solid rgba(239, 68, 68, .28);
+        }
+        .btn-nav-danger:hover {
+            background: rgba(239, 68, 68, .20);
+            border-color: rgba(239, 68, 68, .40);
+        }
+
+        .content-wrapper {
+            padding-top: 92px; /* navbar height spacing */
+            padding-bottom: 40px;
+        }
+
+        /* Messages */
+        .alert {
+            border: 0;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(17, 24, 39, .06);
+        }
+
+        /* Optional: content container card feel */
+        .page-shell {
+            background: rgba(255,255,255,.70);
+            border: 1px solid rgba(17, 24, 39, .06);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 18px 40px rgba(17, 24, 39, .06);
+        }
+
+        @media (max-width: 991.98px) {
+            .nav-link { margin: .15rem 0; }
+        }
+
+        /* ADMIN NAV FIX: keep items in one row + allow horizontal scroll */
+.role-admin .navbar .navbar-collapse { overflow: hidden; }
+
+.role-admin .navbar-nav{
+    flex-wrap: nowrap;                 /* one line */
+    overflow-x: auto;                  /* scroll when too many items */
+    -webkit-overflow-scrolling: touch; /* smooth on mobile */
+    scrollbar-width: none;             /* Firefox hide scrollbar */
+}
+.role-admin .navbar-nav::-webkit-scrollbar{
+    height: 0;                         /* Chrome/Safari hide scrollbar */
+}
+
+.role-admin .navbar-nav .nav-item{
+    flex: 0 0 auto;                    /* prevent shrinking */
+}
+
+.role-admin .navbar-nav .nav-link{
+    white-space: nowrap;               /* prevent icon/text wrapping */
+    font-size: 0.92rem;                /* slightly compact */
+    padding: .50rem .60rem !important; /* compact padding */
+}
+
+@media (min-width: 992px){
+    .role-admin .navbar-nav .nav-link{
+        padding: .50rem .65rem !important;
+    }
+}
+
+    </style>
+</head>
+
+<body class="
+{% if user.is_authenticated and user.role == 'ADMIN' %}role-admin
+{% elif user.is_authenticated and user.role == 'MEMBER' %}role-member
+{% else %}role-guest{% endif %}
+">
+
+
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+   <div class="container-fluid px-3 px-lg-4">
+
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'gymapp:home' %}">
+            <i class="fa-solid fa-dumbbell"></i>
+            <span>My<span class="brand-dot">.</span>Gym</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                {% if user.is_authenticated %}
+
+                    {# ================= ADMIN NAV ================= #}
+                    {% if user.role == 'ADMIN' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:admin_dashboard' %}">
+                                <i class="fa-solid fa-chart-line me-2"></i>Dashboard
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:admin_members_list' %}">
+                                <i class="fa-solid fa-users me-2"></i>Members
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:admin_plans_list' %}">
+                                <i class="fa-solid fa-clipboard-list me-2"></i>Plans
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:admin_trainers_list' %}">
+                                <i class="fa-solid fa-user-tie me-2"></i>Trainers
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:admin_payments_list' %}">
+                                <i class="fa-solid fa-credit-card me-2"></i>Payments
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:admin_attendance_list' %}">
+                                <i class="fa-solid fa-calendar-check me-2"></i>Attendance
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:admin_equipment_list' %}">
+                                <i class="fa-solid fa-screwdriver-wrench me-2"></i>Equipment
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:admin_enquiries_list' %}">
+                                <i class="fa-solid fa-circle-question me-2"></i>Enquiries
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:admin_workout_plans_list' %}">
+                                <i class="fa-solid fa-dumbbell me-2"></i>Workout Plans
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:admin_feedbacks_list' %}">
+                                <i class="fa-solid fa-star me-2"></i>Feedbacks
+                            </a>
+                        </li>
+
+                    {# ================= MEMBER NAV ================= #}
+                    {% elif user.role == 'MEMBER' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:member_dashboard' %}">
+                                <i class="fa-solid fa-gauge-high me-2"></i>Dashboard
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:member_profile' %}">
+                                <i class="fa-solid fa-id-card me-2"></i>My Profile
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:member_membership' %}">
+                                <i class="fa-solid fa-crown me-2"></i>Membership
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:member_attendance' %}">
+                                <i class="fa-solid fa-calendar-day me-2"></i>Attendance
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:member_payments' %}">
+                                <i class="fa-solid fa-wallet me-2"></i>Payments
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:member_workout_plans' %}">
+                                <i class="fa-solid fa-dumbbell me-2"></i>Workout Plans
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'gymapp:member_feedback' %}">
+                                <i class="fa-solid fa-message me-2"></i>Feedback
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {# COMMON LOGOUT #}
+                    <li class="nav-item ms-lg-2">
+                        <a class="nav-link btn-nav btn-nav-danger" href="{% url 'gymapp:logout' %}">
+                            <i class="fa-solid fa-right-from-bracket me-2"></i>Logout
+                        </a>
+                    </li>
+
+                {% else %}
+                    {# NOT LOGGED IN – PUBLIC LINKS #}
+                    <li class="nav-item">
+                        <a class="nav-link btn-nav btn-nav-primary" href="{% url 'gymapp:admin_login' %}">
+                            <i class="fa-solid fa-user-shield me-2"></i>Admin Login
+                        </a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="nav-link btn-nav btn-nav-primary" href="{% url 'gymapp:member_login' %}">
+                            <i class="fa-solid fa-user me-2"></i>Member Login
+                        </a>
+                    </li>
+                {% endif %}
+
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="content-wrapper">
+    <div class="container">
+
+        <!-- Messages -->
+        {% if messages %}
+            <div class="mb-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="fa-solid fa-circle-info mt-1"></i>
+                            <div class="flex-grow-1">{{ message }}</div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="page-shell">
+            {% block content %}{% endblock %}
+        </div>
+
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
